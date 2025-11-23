@@ -4,45 +4,57 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [0] = LAYOUT( DRAG_SCROLL )
 };
 
-static bool num_lock_now = false;
-static bool num_lock_last = false;
+static bool scroll_lock_now = false;
+static bool scroll_lock_last = false;
+
+static bool num_state_expected = false;
 
 void housekeeping_task_user(void) {
     led_t led_usb_state = host_keyboard_led_state();
     
-    num_lock_now = led_usb_state.num_lock;
+    scroll_lock_now = led_usb_state.scroll_lock;
 
-    if (num_lock_now != num_lock_last) {
+    if (scroll_lock_now != scroll_lock_last) {
         toggle_drag_scroll();
     }
 
-    num_lock_last = num_lock_now;
+    scroll_lock_last = scroll_lock_now;
+
+    if (led_usb_state.num_lock != num_state_expected) {
+        tap_code(KC_NUM);
+    }
 }
 
-#define MOTION_DEBOUNCE 200
+#define MOTION_RISE_DELAY 20
+#define MOTION_FALL_DELAY 500
 
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
-    static bool was_moving = false;
-    static uint16_t last_motion = 0;
+    static bool moving = false;
+    static uint16_t last_nonzero = 0;
 
-    bool is_moving = (mouse_report.x || mouse_report.y);
-    led_t led_usb_state = host_keyboard_led_state();
+    bool raw_moving = (mouse_report.x || mouse_report.y);
 
-    if (is_moving) {
-        last_motion = timer_read();
-        if (!was_moving) {
-            if (!led_usb_state.scroll_lock) {
-                tap_code(KC_SCRL);
-            }
-            was_moving = true;
+    if (raw_moving) {
+        last_nonzero = timer_read();
+    }
+
+    bool rise = (timer_elapsed(last_nonzero) < MOTION_RISE_DELAY);
+    bool fall = (timer_elapsed(last_nonzero) >= MOTION_FALL_DELAY);
+
+    if (!moving && rise) {
+        if (!num_state_expected) {
+            tap_code(KC_NUM);
+            num_state_expected = true;
         }
-    } else {
-        if (was_moving && timer_elapsed(last_motion) > MOTION_DEBOUNCE) {
-            if (led_usb_state.scroll_lock) {
-                tap_code(KC_SCRL);
-            }
-            was_moving = false;
+        moving = true;
+    }
+
+    if (moving && fall) {
+        if (num_state_expected) {
+            tap_code(KC_NUM);
+            num_state_expected = false;
         }
+        moving = false;
     }
 
     return mouse_report;

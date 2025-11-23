@@ -1,12 +1,13 @@
+
 static bool trackball_enable = true;
 
 static void reset_trackball_state(void) {
     led_t led_usb_state = host_keyboard_led_state();
+    if (led_usb_state.caps_lock) {
+        tap_code(KC_CAPS);
+    }
     if (led_usb_state.scroll_lock) {
         tap_code(KC_SCRL);
-    }
-    if (led_usb_state.num_lock) {
-        tap_code(KC_NUM);
     }
 }
 
@@ -35,12 +36,12 @@ static bool process_trackball_keys(uint16_t keycode, keyrecord_t* record) {
             const uint8_t mods = get_mods();
             del_mods(MOD_MASK_CSAG);
             if (record->event.pressed) {
-                if (!led_usb_state.num_lock) {
-                    tap_code(KC_NUM);
+                if (!led_usb_state.scroll_lock) {
+                    tap_code(KC_SCRL);
                 }
             } else {
-                if (led_usb_state.num_lock) {
-                    tap_code(KC_NUM);
+                if (led_usb_state.scroll_lock) {
+                    tap_code(KC_SCRL);
                 }
             }
             set_mods(mods);
@@ -66,26 +67,25 @@ static bool process_trackball_keys(uint16_t keycode, keyrecord_t* record) {
                 const uint8_t mods = get_mods();
                 del_mods(MOD_MASK_CSAG);
                 if (record->event.pressed) {
-                    if (!led_usb_state.num_lock) {
-                        tap_code(KC_NUM);
+                    if (!led_usb_state.scroll_lock) {
+                        tap_code(KC_SCRL);
                     }
                 } else {
-                    if (led_usb_state.num_lock) {
-                        tap_code(KC_NUM);
+                    if (led_usb_state.scroll_lock) {
+                        tap_code(KC_SCRL);
                     }
                 }
                 set_mods(mods);
             }
             return false;
 
-
         case MS_BTN1:
         case MS_BTN2:
         case MS_BTN3:
             return true;
-            
+
         default:
-            if (!led_usb_state.scroll_lock) {
+            if (!led_usb_state.caps_lock) {
                 layer_off(_TRACKBALL);
             }
             return true;
@@ -98,27 +98,16 @@ static bool process_trackball_keys(uint16_t keycode, keyrecord_t* record) {
     return true;
 }
 
-static uint32_t trackball_callback(uint32_t trigger_time, void *cb_arg) {
-    layer_off(_TRACKBALL);
-    return 0;
-}
-
-static deferred_token trackball_layer_token = INVALID_DEFERRED_TOKEN;
-
-#define TRACKBALL_LAYER_TIMEOUT 500
-
 static void process_trackball(void) {
-
     led_t led_usb_state = host_keyboard_led_state();
 
     if (!trackball_enable || IS_LAYER_ON(_NUMPAD)) {
         return;
     }
 
-    if (led_usb_state.scroll_lock) {
-        cancel_deferred_exec(trackball_layer_token);
+    if (led_usb_state.caps_lock) {
         layer_on(_TRACKBALL);
     } else {
-        trackball_layer_token = defer_exec(TRACKBALL_LAYER_TIMEOUT, trackball_callback, NULL);
+        layer_off(_TRACKBALL);
     }
 }

@@ -1,4 +1,4 @@
-An initial implementation of trackball auto-layering that does not rely on host-side software. State is communicated via scroll and num locks -- scroll for trackball-to-keyboard, and num-lock for keyboard-to-trackball.
+An initial implementation of trackball auto-layering that does not rely on host-side software. State is communicated via scroll and num locks -- num lock for trackball-to-keyboard, and scroll lock for keyboard-to-trackball.
 
 # Usage
 
@@ -11,7 +11,7 @@ An initial implementation of trackball auto-layering that does not rely on host-
 - `TB_TOGG` disables the use of the locking states as communication;
 - and `SCROLL` is a drag scroll key, but on the keyboard side.
 
-`KB_M` is an example of a key that acts as a tap-hold drag scroll key that you can put on your base layer so that you can hold scroll before moving the trackball and the auto-layer activates.
+`KB_M` is an example of a key that acts as a tap-hold drag scroll key that you can put on your base layer so that you can hold the scroll key before moving the trackball and the auto-layer activates.
 
 # Caveats
 
