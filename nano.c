@@ -57,5 +57,14 @@ report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
         moving = false;
     }
 
+    static uint16_t last_resync = 0;
+    if (timer_elapsed(last_resync) > 100) {
+        if (raw_moving && !host_keyboard_led_state().num_lock) {
+            tap_code(KC_NUM);
+        }
+        last_resync = timer_read();
+    }
+
+
     return mouse_report;
 }

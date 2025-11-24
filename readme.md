@@ -19,4 +19,6 @@ The `Scroll Lock` and `Num Lock` keys don't set the locking states while control
 
 However, the caps lock state is unaffected by control, so we can replace the send signal with caps lock. Since we aren't typing while using the trackball, this should be safe, but this will mean that any other caps lock usage in your keyboard keymap will have to add additional logic to disable the auto-layering while caps lock is being used for its normal purpose.
 
-If anyone wants to implement a hilarious time-division multiplexing scheme to encode all the signals into caps lock alone, please let me know.
+See [my corne keymap](https://github.com/DesyncTheThird/corne_keymap/) for an example of this. I'm also thinking of using the last locking key to transmit another state to allow volume control on the trackball, but that's a work-in-progress.
+
+Also, if anyone wants to implement a hilarious time-division multiplexing scheme to encode all the signals into a single lock key, please let me know.
